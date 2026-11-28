@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: hms-canary-service
+  labels:
+    app: hospital-management-system
+spec:
+  type: NodePort
+  selector:
+    # Selects BOTH stable (9 Pods) and canary (1 Pod) = 90% / 10% traffic split
+    app: hospital-management-system
+  ports:
+  - port: 5000
+    targetPort: 5000
+    nodePort: 30090
+    name: http

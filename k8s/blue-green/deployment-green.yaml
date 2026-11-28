@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hms-deployment-green
+  labels:
+    app: hospital-management-system
+    color: green
+    version: "2.0.0"
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: hospital-management-system
+      color: green
+  template:
+    metadata:
+      labels:
+        app: hospital-management-system
+        color: green
+        version: "2.0.0"
+    spec:
+      containers:
+      - name: hms-container
+        image: hospital-management-system:2.0.0
+        ports:
+        - containerPort: 5000
+        env:
+        - name: DEPLOYMENT_ENV
+          value: "green-staging"
+        - name: APP_VERSION
+          value: "2.0.0"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 5

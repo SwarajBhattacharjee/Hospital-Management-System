@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hms-deployment-canary
+  labels:
+    app: hospital-management-system
+    track: canary
+spec:
+  replicas: 1  # 10% of traffic
+  selector:
+    matchLabels:
+      app: hospital-management-system
+      track: canary
+  template:
+    metadata:
+      labels:
+        app: hospital-management-system
+        track: canary
+        version: "2.0.0"
+    spec:
+      containers:
+      - name: hms-container
+        image: hospital-management-system:2.0.0
+        ports:
+        - containerPort: 5000
+        env:
+        - name: CANARY_TRACK
+          value: "canary-candidate"
