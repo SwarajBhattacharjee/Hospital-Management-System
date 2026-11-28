@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-11-13T11:24:30.533803",
+  "target": "http://localhost:5000",
+  "total_requests": 190,
+  "total_success": 190,
+  "total_fail": 0,
+  "error_rate_pct": 0.0,
+  "duration_seconds": 5.67,
+  "rps": 33.5,
+  "avg_response_ms": 43.9,
+  "p95_response_ms": 148.6,
+  "per_endpoint": {
+    "/health": {
+      "requests": 95,
+      "success": 95,
+      "fail": 0,
+      "avg_ms": 42.1
+    },
+    "/metrics": {
+      "requests": 50,
+      "success": 50,
+      "fail": 0,
+      "avg_ms": 50.8
+    },
+    "/login": {
+      "requests": 45,
+      "success": 45,
+      "fail": 0,
+      "avg_ms": 43.7
+    }
+  }
+}
