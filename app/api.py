@@ -190,7 +190,15 @@ def delete_patient(id):
 
 
 # ==========================================
-# DOCTORS & APPOINTMENTS READ-ONLY API
+# FEATURE FLAGS API
+# ==========================================
+
+@api_bp.route('/features', methods=['GET'])
+def get_feature_flags():
+    """Retrieve all active feature flags and their current states."""
+    from app.features import feature_flags
+    return jsonify(feature_flags.get_all_flags()), 200
+
 # ==========================================
 
 @api_bp.route('/doctors', methods=['GET'])
