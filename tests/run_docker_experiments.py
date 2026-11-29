@@ -17,7 +17,7 @@ os.makedirs("reports", exist_ok=True)
 
 def log(msg):
     print(msg)
-    with open(LOG_FILE, "a") as f:
+    with open(LOG_FILE, "a", encoding="utf-8") as f:
         f.write(msg + "\n")
 
 def run_cmd(cmd):
@@ -32,7 +32,7 @@ def run_cmd(cmd):
     return out
 
 def main():
-    with open(LOG_FILE, "w") as f:
+    with open(LOG_FILE, "w", encoding="utf-8") as f:
         f.write("=== Lab 2: Docker Storage & Network Experiments Log ===\n\n")
 
     # ──────────────────────────────────────────────────────────────────
@@ -127,7 +127,7 @@ def main():
     log("\nObservation: Embedded Docker DNS resolver successfully translated 'hms-server' to IP on custom bridge. Direct IP communication confirmed.")
     run_cmd("docker rm -f hms-server hms-client")
     run_cmd("docker network rm hms_custom_net")
-    log("\n✅ All Docker Storage & Network experiments completed successfully.")
+    log("\n[SUCCESS] All Docker Storage & Network experiments completed successfully.")
 
 if __name__ == "__main__":
     main()

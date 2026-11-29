@@ -8,67 +8,74 @@
 
 1. Launching container 'ephem-demo' and writing state to container layer...
 >>> docker run -d --name ephem-demo python:3.12-slim sleep 60
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+5fbb2cab7476dd71b05f87845e96781b11cc110e851e90a8a7e40c3d60af6c88
 >>> docker exec ephem-demo sh -c "echo 'CLINICAL_SESSION_DATA_98124' > /tmp/patient_record.txt"
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
 
 2. Verifying file content inside running container:
 >>> docker exec ephem-demo cat /tmp/patient_record.txt
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+CLINICAL_SESSION_DATA_98124
 
 3. Deleting container 'ephem-demo' (simulating crash or upgrade)...
 >>> docker rm -f ephem-demo
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+ephem-demo
 
 4. Launching new container with identical name to check persistence:
 >>> docker run -d --name ephem-demo python:3.12-slim sleep 60
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+bce3985625ebb1e61a481921ec06eb649cab7ea96c21c8e5c153a6395b0d6e91
 >>> docker exec ephem-demo cat /tmp/patient_record.txt 2>&1 || echo 'FILE_NOT_FOUND'
-failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+cat: /tmp/patient_record.txt: No such file or directory
 'FILE_NOT_FOUND'
 
 Observation: Container layer data was permanently lost upon container removal. Result: Ephemeral layer verified.
 >>> docker rm -f ephem-demo
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+ephem-demo
 
 ========================================================
 [EXPERIMENT 2] Permanent Storage via Docker Named Volume
 ========================================================
 >>> docker volume create hms_persistent_vol
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+hms_persistent_vol
 
 1. Volume created: hms_persistent_vol
 >>> docker volume inspect hms_persistent_vol
-[]
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+[
+    {
+        "CreatedAt": "2026-11-29T07:23:11Z",
+        "Driver": "local",
+        "Labels": null,
+        "Mountpoint": "/var/lib/docker/volumes/hms_persistent_vol/_data",
+        "Name": "hms_persistent_vol",
+        "Options": null,
+        "Scope": "local"
+    }
+]
 
 2. Launching Container A with volume mounted to /data...
 >>> docker rm -f vol-node-a 2>nul || true
 >>> docker run -d --name vol-node-a -v hms_persistent_vol:/data python:3.12-slim sleep 60
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+a3b729e4d2e4ad666210ed4fe6549a5ac1752f52a3c4f85752a20c44ff5d9421
 >>> docker exec vol-node-a sh -c "echo 'PERSISTENT_PATIENT_DB_V1.0' > /data/database.sqlite"
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
 Content written by Container A:
 >>> docker exec vol-node-a cat /data/database.sqlite
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+PERSISTENT_PATIENT_DB_V1.0
 
 3. Deleting Container A...
 >>> docker rm -f vol-node-a
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+vol-node-a
 
 4. Launching independent Container B mounting the same volume...
 >>> docker rm -f vol-node-b 2>nul || true
 >>> docker run -d --name vol-node-b -v hms_persistent_vol:/data python:3.12-slim sleep 60
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+8679ce7ab51ae5f488299e7044c8c6b1ce932a3cc956412f47cb37ba0c8da24e
 Reading data from Container B:
 >>> docker exec vol-node-b cat /data/database.sqlite
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+PERSISTENT_PATIENT_DB_V1.0
 
 Observation: Named volume data survived complete container destruction and was safely attached to Container B.
 >>> docker rm -f vol-node-b
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+vol-node-b
 >>> docker volume rm hms_persistent_vol
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+hms_persistent_vol
 
 ========================================================
 [EXPERIMENT 3] Storage Persistence via Host Bind Mount
@@ -77,8 +84,47 @@ ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinu
 1. Host directory prepared: C:\Users\Swaraj Bhattacharjee\Desktop\Devops\reports\bind_mount_test
 >>> docker rm -f bind-node 2>nul || true
 >>> docker run -d --name bind-node -v "C:\Users\Swaraj Bhattacharjee\Desktop\Devops\reports\bind_mount_test:/app/storage" python:3.12-slim sleep 60
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+da177e41f4c45ba8716dd995f66a04339521c4de726ca490e8ec1f3c1b8997b8
 >>> docker exec bind-node sh -c "echo 'AUDIT_LOG_ENTRY_TIMESTAMP_2026' > /app/storage/audit.log"
-ERROR: failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
 
 2. Verifying file on host filesystem directly:
+Host read: AUDIT_LOG_ENTRY_TIMESTAMP_2026
+>>> docker rm -f bind-node
+bind-node
+Observation: Host bind mount enables bidirectional real-time file sharing between host and container.
+
+========================================================
+[EXPERIMENT 4] Docker Networking: DNS by Name & IP Communication
+========================================================
+>>> docker network rm hms_custom_net 2>nul || true
+>>> docker network create --driver bridge hms_custom_net
+4714db723c4e049de4c64c8980d1446892a8444088be11deecfd1694ef31cd5b
+
+1. Created user-defined bridge network: hms_custom_net
+>>> docker rm -f hms-server hms-client 2>nul || true
+>>> docker run -d --name hms-server --network hms_custom_net python:3.12-slim python -m http.server 8080
+5eeaa9ac0fac5ceabb6581b5ee23b8c668ce317461414dd80727baafa7dbcee0
+>>> docker run -d --name hms-client --network hms_custom_net python:3.12-slim sleep 60
+d938f6a2a6bb5ae93177240eb25fe74068c255498a307bd8d21577792bddc3bb
+
+2. Inspecting IP address of hms-server on hms_custom_net:
+>>> docker inspect -f "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}" hms-server
+172.20.0.2
+Server IP: 172.20.0.2
+
+3. Testing Inter-Container Communication via Container Name (DNS):
+>>> docker exec hms-client python -c "import urllib.request; resp = urllib.request.urlopen('http://hms-server:8080', timeout=5); print('DNS Status:', resp.status)"
+DNS Status: 200
+
+4. Testing Inter-Container Communication via Direct Container IP:
+>>> docker exec hms-client python -c "import urllib.request; resp = urllib.request.urlopen('http://172.20.0.2:8080', timeout=5); print('Direct IP Status:', resp.status)"
+Direct IP Status: 200
+
+Observation: Embedded Docker DNS resolver successfully translated 'hms-server' to IP on custom bridge. Direct IP communication confirmed.
+>>> docker rm -f hms-server hms-client
+hms-server
+hms-client
+>>> docker network rm hms_custom_net
+hms_custom_net
+
+[SUCCESS] All Docker Storage & Network experiments completed successfully.
